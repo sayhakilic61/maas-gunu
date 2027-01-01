@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Geç ödeyen müşterilerinle maaş günü kasada para olacak mı? İhtimali hesaplar, hangi ödemeyi kaç gün ertelemen gerektiğini söyler.">
+<title>Maaş Günü</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header><div class="in">
+  <div>
+    <h1>Maaş günü para yetecek mi?</h1>
+    <p>Müşterilerin söz verdiği günde ödemez. Eskiden kaç gün geciktiklerini yaz; kasanın hangi gün, yüzde kaç ihtimalle eksiye düşeceğini ve ne yaparsan düzeleceğini gör.</p>
+    <div class="acts"><button type="button" id="own" class="solid">Kendi verimle başla</button><button type="button" id="demo">Örneği göster</button><button type="button" id="undo" disabled>Geri al</button></div>
+    <p id="sample" class="small" hidden>Şu an gördüğün işletme ve rakamlar uydurmadır.</p>
+  </div>
+  <div class="leaf" id="leaf" role="status"><span id="l-month"></span><b id="l-day"></b><span id="l-name"></span><strong id="l-p"></strong></div>
+</div></header>
+<main>
+  <p id="warn" class="warn" role="status" hidden></p>
+  <section aria-labelledby="h-v">
+    <h2 id="h-v"></h2>
+    <p id="how" class="soft"></p>
+    <svg id="chart" role="img" aria-labelledby="day-o"></svg>
+    <label for="day" class="hid">Grafikte gün seç</label><input id="day" type="range" min="0" value="0">
+    <p id="day-o" class="read" aria-live="polite"></p>
+  </section>
+
+  <section class="three">
+    <div><h2>Ne yaparsan düzelir?</h2><div id="plan"></div><button type="button" id="apply" class="solid" hidden>Bu ertelemeleri listeye işle</button></div>
+    <div><h2>Önce kimi aramalı?</h2><ol id="calls"></ol><p id="calls-o" class="soft"></p></div>
+    <div><h2>Herkes aynı anda gecikirse</h2><p id="worst"></p><p id="joint"></p></div>
+  </section>
+
+  <section aria-labelledby="h-c">
+    <h2 id="h-c">Kasa</h2>
+    <div class="cash">
+      <label>Bugün eldeki para (TL)<input id="cash" inputmode="decimal" autocomplete="off"></label>
+      <label>Kullanabileceğin ek limit (TL)<input id="limit" inputmode="decimal" autocomplete="off"></label>
+      <label>Bu para hangi güne ait?<input id="asof" type="date"></label>
+      <label>İstediğin güven<select id="target"><option value="0.8">%80</option><option value="0.9">%90</option><option value="0.95">%95</option><option value="0.99">%99</option></select></label>
+    </div>
+    <label class="ck"><input id="weekend" type="checkbox"> Hafta sonuna düşen tahsilatı pazartesi say</label>
+  </section>
+
+  <section aria-labelledby="h-i">
+    <h2 id="h-i">Gelecek para</h2>
+    <p class="soft">Gecikme geçmişi: bu müşteri önceki ödemelerinde kaç gün gecikti? Virgülle yaz. Zamanında ödediyse 0, hiç ödemediyse “gelmedi”. Aynı adı taşıyan satırlar birlikte gecikir.</p>
+    <div id="ins" class="rows ins"></div><button type="button" id="add-in">Alacak ekle</button>
+  </section>
+  <section aria-labelledby="h-o">
+    <h2 id="h-o">Gidecek para</h2>
+    <p class="soft">Kayabilir gün: bu ödemeyi karşı tarafla konuşup en çok kaç gün ileri alabilirsin? Emin değilsen 0 bırak.</p>
+    <div id="outs" class="rows outs"></div><button type="button" id="add-out">Ödeme ekle</button>
+  </section>
+
+  <section>
+    <details><summary>Excel’den yapıştır ya da yedekle</summary>
+      <p class="soft">Her satır: <b>gelir</b> ya da <b>gider</b>, ad, tutar, tarih, sonra gelirse gecikmeler, giderse kayabilir gün. Excel’den kopyalanan sütunlar olduğu gibi yapışır; elle yazarken noktalı virgül kullan.</p>
+      <textarea id="paste" rows="6" aria-label="Yapıştırma alanı" placeholder="gelir;Yıldız Market;240.000;15.01.2027;0, 3, 7&#10;gider;Kira;60.000;05.01.2027;0"></textarea>
+      <div class="acts"><button type="button" id="paste-go" class="solid">Listeye ekle</button><button type="button" id="copy">Listemi kopyala</button></div>
+    </details>
+  </section>
+
+  <section class="limit">
+    <h2>Buna güvenmeden önce</h2>
+    <p>Sonuç, yazdığın geçmişin tekrarlanacağı varsayımıdır; bir taahhüt değildir. Üç eski ödemeyle çıkan ihtimal kabadır, on ödemeyle daha sağlamdır. Büyük yazan ihtimal müşterileri birbirinden bağımsız sayar; hep birlikte gecikmelerinin sonucu ayrıca yazılır, gerçek ikisinin arasında bir yerdedir. Listede olmayan masraf hesaba girmez. Ücret, vergi ve SGK primini geciktirmenin yasal sonuçları vardır; erteleme kararını mali müşavirinle ver. Bu araç mali müşavir, avukat ya da yatırım danışmanı yerine geçmez.</p>
+    <p>Yazdıkların yalnızca bu tarayıcıda durur. Ortak bilgisayarda işin bitince sil. <button type="button" id="wipe">Bu cihazdaki kaydı sil</button></p>
+  </section>
+</main>
+<footer class="foot"><p>© 2026 Sayha Kılıç. Tüm hakları saklıdır. Sayfayı kullanmak serbesttir. <a href="https://github.com/sayhakilic61/maas-gunu">Kaynak ve lisans</a></p></footer>
+<p id="msg" role="status"></p>
+<script src="src/engine.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
